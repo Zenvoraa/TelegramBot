@@ -30,22 +30,11 @@ function generateSubscriptionContent(service) {
 /**
  * Get subscription URL for a service
  */
-function getSubscriptionUrl(subscriptionToken) {
-  const baseUrl = process.env.SUBSCRIPTION_BASE_URL || 'http://localhost:3000';
-  const path = process.env.SUBSCRIPTION_PATH || '/sub';
-  const port = process.env.SUBSCRIPTION_PORT || '3000';
-
-  const url = new URL(baseUrl);
-  if (process.env.NODE_ENV === 'production' && url.protocol !== 'https:') {
-    throw new Error('SUBSCRIPTION_BASE_URL must use HTTPS in production');
-  }
-  if (!url.port && url.protocol === 'http:') {
-    url.port = port;
-  }
-
-  return `${url.origin}${path}/${subscriptionToken}`;
+function getSubscriptionUrl(_subscriptionToken) {
+  // Aggregate subscription URLs must come from the configured X-UI panel.
+  // The bot intentionally does not invent a localhost or separate-domain URL.
+  return '';
 }
-
 /**
  * Get the effective subscription URL for a service (prefers X-UI's native sub URL + subId if configured)
  */

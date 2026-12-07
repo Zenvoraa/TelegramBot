@@ -61,7 +61,7 @@ async function handlePanelView(ctx, panelId) {
   let text = `🖥 <b>${escapeHtml(panel.name)}</b>\n\n`;
   text += `${statusIcon} وضعیت: <b>${panel.status}</b>\n`;
   text += `🔗 آدرس: <code>${escapeHtml(panel.base_url)}</code>\n`;
-  text += `📡 آدرس ساب: <code>${escapeHtml(panel.sub_base_url || 'خودکار از پنل / localhost')}</code>\n`;
+  text += `📡 آدرس ساب: <code>${escapeHtml(panel.sub_base_url || 'از تنظیمات پنل شناسایی نشده')}</code>\n`;
   text += `👤 کاربر: <b>${escapeHtml(panel.username)}</b>\n`;
   text += `📡 Inboundها: <b>${inbounds.length}</b>\n`;
   if (panel.last_check_at) {
@@ -216,8 +216,9 @@ async function handlePanelPasswordInput(ctx) {
         `✅ <b>پنل با موفقیت اضافه شد!</b>\n\n` +
         `🖥 نام: <b>${escapeHtml(name)}</b>\n` +
         `🔗 آدرس: <code>${escapeHtml(url)}</code>\n` +
+        `📡 آدرس ساب: <code>${escapeHtml(panelService.getPanelById(panelId).sub_base_url || 'در تنظیمات پنل پیدا نشد')}</code>\n` +
         `📡 Inboundها: <b>${inbounds.length}</b>\n\n` +
-        `اتصال موفق بود. Inboundها ذخیره شدند.`,
+        `اتصال موفق بود. Inboundها ذخیره شدند. در صورت خالی بودن آدرس ساب، آن را در تنظیمات X-UI فعال کنید یا از بخش ویرایش پنل وارد کنید.`,
         { parse_mode: 'HTML', reply_markup: panelActionsKeyboard(panelId) }
       );
     } else {

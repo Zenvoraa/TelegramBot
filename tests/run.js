@@ -268,24 +268,11 @@ async function runTests() {
     const fullService = getServiceById(serviceId);
     assert.ok(fullService.subscription_token);
 
-    const subUrl = getSubscriptionUrl(fullService.subscription_token);
-    assert.ok(subUrl.includes(fullService.subscription_token));
+    // Without a native X-UI subscription URL, do not fabricate localhost/domain links.
+    assert.strictEqual(getSubscriptionUrl(fullService.subscription_token), '');
 
     const subContent = generateSubscriptionContent(fullService);
     assert.ok(typeof subContent === 'string');
-
-    const previousBaseUrl = process.env.SUBSCRIPTION_BASE_URL;
-    const previousPort = process.env.SUBSCRIPTION_PORT;
-    const previousNodeEnv = process.env.NODE_ENV;
-    process.env.SUBSCRIPTION_BASE_URL = 'https://vpn.example.com';
-    process.env.SUBSCRIPTION_PORT = '3000';
-    process.env.NODE_ENV = 'production';
-    assert.ok(getSubscriptionUrl(fullService.subscription_token).startsWith('https://vpn.example.com/sub/'));
-    process.env.SUBSCRIPTION_BASE_URL = 'http://vpn.example.com';
-    assert.throws(() => getSubscriptionUrl(fullService.subscription_token), /must use HTTPS/);
-    process.env.SUBSCRIPTION_BASE_URL = previousBaseUrl;
-    process.env.SUBSCRIPTION_PORT = previousPort;
-    process.env.NODE_ENV = previousNodeEnv;
   });
 
   // 10. QR Code Generation

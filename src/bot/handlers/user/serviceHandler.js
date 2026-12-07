@@ -237,6 +237,15 @@ async function handleServiceSubscription(ctx, serviceId) {
   await ctx.answerCallbackQuery().catch(() => {});
 
   const subUrl = await resolveServiceSubscriptionUrl(service);
+  if (!subUrl) {
+    await ctx.editMessageText(
+      `⚠️ <b>لینک Subscription در دسترس نیست.</b>\n\n` +
+      `آدرس Subscription از تنظیمات پنل X-UI دریافت نشد. کانفیگ‌های سرویس همچنان از بخش کانفیگ‌ها قابل دریافت هستند. ` +
+      `آدرس ساب را در تنظیمات پنل X-UI فعال کنید و سپس اتصال پنل را دوباره بررسی کنید.`,
+      { parse_mode: 'HTML', reply_markup: new InlineKeyboard().text('🔙 بازگشت', `service:view:${serviceId}`) }
+    );
+    return;
+  }
 
   const text = `🔗 <b>لینک Subscription</b>\n\n` +
     `<code>${escapeHtml(subUrl)}</code>\n\n` +
@@ -265,6 +274,10 @@ async function handleServiceSubQR(ctx, serviceId) {
   await ctx.answerCallbackQuery('در حال ساخت QR...');
 
   const subUrl = await resolveServiceSubscriptionUrl(service);
+  if (!subUrl) {
+    await ctx.reply('⚠️ لینک Subscription در تنظیمات پنل X-UI موجود نیست.');
+    return;
+  }
 
   try {
     const qrBuffer = await generateSubscriptionQR(subUrl);
@@ -318,6 +331,7 @@ async function handleAllQRCodes(ctx, serviceId) {
 
   // Also send subscription QR
   const subUrl = await resolveServiceSubscriptionUrl(service);
+  if (!subUrl) return;
   try {
     const subQrBuffer = await generateSubscriptionQR(subUrl);
     await ctx.replyWithPhoto(
@@ -435,7 +449,11 @@ async function sendServiceToUser(ctx, service, telegramId) {
     }
   }
 
-  text += `🔗 <b>لینک Subscription (همه Config‌ها):</b>\n<code>${escapeHtml(subUrl)}</code>\n\n`;
+  if (subUrl) {
+    text += `🔗 <b>لینک Subscription (همه Config‌ها):</b>\n<code>${escapeHtml(subUrl)}</code>\n\n`;
+  } else {
+    text += `⚠️ لینک Subscription از تنظیمات پنل X-UI دریافت نشد؛ کانفیگ‌ها جداگانه ارسال شده‌اند.\n\n`;
+  }
   text += `برای دریافت QR Code به بخش سرویس‌های من مراجعه کنید.`;
 
   try {
@@ -458,8 +476,8 @@ async function sendServiceToUser(ctx, service, telegramId) {
       }
     }
 
-    // Send subscription QR
-    try {
+    // Send subscription QR only when an X-UI subscription URL is configured.
+    if (subUrl) try {
       const subQrBuffer = await generateSubscriptionQR(subUrl);
       await api.sendPhoto(telegramId, new InputFile(subQrBuffer, 'subscription-qr.png'), {
         caption: `🔗 QR لینک Subscription (همه Config‌ها)`,
