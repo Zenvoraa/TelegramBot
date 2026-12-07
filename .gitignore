@@ -1,29 +1,22 @@
-# Logs
-logs/
-*.log
+# Secrets and environment
+.env
+.env.*
+!.env.example
 
-# Database
+# Runtime data
+node_modules/
+logs/
+backups/
 database/*.db
 database/*.db-shm
 database/*.db-wal
 
-# Backups
-backups/
-
-# Environment
-.env
-
-# Node modules
-node_modules/
-
-# OS files
+# OS / IDE
 .DS_Store
 Thumbs.db
-
-# IDE
 .vscode/
 .idea/
 
-# Temp files
+# Temporary files
 *.tmp
 *.temp

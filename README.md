@@ -211,7 +211,7 @@ sudo apt update
 sudo apt install -y git
 git clone git@github.com:USERNAME/REPOSITORY.git telegram-xui-bot
 cd telegram-xui-bot
-bash scripts/install-ubuntu.sh
+bash install.sh
 ```
 
 اسکریپت دسترسی `sudo` می‌گیرد، Node.js 24 LTS، PM2 و Caddy را نصب می‌کند، وابستگی‌ها را می‌سازد و ربات را برای شروع خودکار بعد از reboot تنظیم می‌کند. بار اول، توکن BotFather را مخفیانه می‌پرسد، شناسهٔ عددی ادمین را می‌گیرد و کلید رمزنگاری را خودش می‌سازد. شناسهٔ عددی تلگرام را می‌توانید از ربات `@userinfobot` بگیرید. برای subscription باید یک دامنه داشته باشید و DNS آن (رکورد A) به IP سرور اشاره کند؛ IP خام پذیرفته نمی‌شود. Caddy گواهی TLS را خودکار می‌گیرد و HTTPS را تنظیم می‌کند. فایل `.env` با دسترسی محدود ساخته می‌شود و در GitHub قرار نمی‌گیرد.
@@ -231,7 +231,7 @@ pm2 logs telegram-xui-bot
 
 ```bash
 git pull
-bash scripts/install-ubuntu.sh
+bash install.sh
 ```
 
 اجرای دوبارهٔ نصب‌کننده فایل `.env`، دیتابیس و بکاپ‌ها را پاک یا بازنویسی نمی‌کند. قبل از تغییرات مهم، با `npm run backup` از دیتابیس نسخهٔ پشتیبان بگیرید.
