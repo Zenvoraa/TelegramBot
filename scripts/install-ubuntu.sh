@@ -1,23 +1,5 @@
-#!/usr/bin/env bash
-set -Eeuo pipefail
-
-APP_NAME="telegram-xui-bot"
-APP_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
-ENV_FILE="$APP_DIR/.env"
-
-fail() { printf '\n[ERROR] %s\n' "$1" >&2; exit 1; }
-info() { printf '\n\033[1;34m==> %s\033[0m\n' "$1"; }
-valid_domain() {
-  [[ "$1" =~ ^[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?$ && "$1" == *.* && ! "$1" =~ ^[0-9.]+$ && "$1" != *..* ]]
-}
-valid_admin_ids() { [[ "$1" =~ ^[0-9]+(,[0-9]+)*$ ]]; }
-
-[[ "$(id -u)" -ne 0 ]] || fail "Run as a normal Ubuntu user with sudo access, not as root."
-[[ -f /etc/os-release ]] || fail "Cannot identify operating system."
 . /etc/os-release
 [[ "${ID:-}" == "ubuntu" ]] || fail "This installer supports Ubuntu only."
-command -v sudo >/dev/null 2>&1 || fail "sudo is required."
-sudo -v
 
 info "Checking system requirements"
 sudo apt-get update
@@ -134,7 +116,7 @@ fi
 info "Starting the bot with PM2"
 pm2 startOrReload "$APP_DIR/ecosystem.config.js" --update-env
 pm2 save
-startup_cmd="$(pm2 startup systemd -u "$USER" --hp "$HOME" | grep -E '^sudo ' | tail -n 1 || true)"
+startup_cmd="$(pm2 startup systemd -u "$RUN_USER" --hp "$RUN_HOME" | grep -E '^sudo ' | tail -n 1 || true)"
 if [[ -n "$startup_cmd" ]]; then eval "$startup_cmd"; fi
 pm2 save
 
@@ -144,7 +126,3 @@ printf ' App directory: %s\n' "$APP_DIR"
 printf ' PM2 process:   %s\n' "$APP_NAME"
 printf ' Subscription:  https://%s\n' "$subscription_domain"
 printf '\n Useful commands:\n'
-printf '   pm2 status\n   pm2 logs %s\n   pm2 restart %s\n' "$APP_NAME" "$APP_NAME"
-printf '\n Open TCP 80 and 443 in your VPS provider firewall.\n'
-printf ' Do not expose the internal subscription port %s.\n' "$subscription_port"
-printf '==================================================\n'
