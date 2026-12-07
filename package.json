@@ -1,0 +1,40 @@
+{
+  "name": "telegram-xui-bot",
+  "version": "1.0.0",
+  "description": "Professional Telegram Bot for X-UI VPN Sales and Management",
+  "main": "src/app.js",
+  "scripts": {
+    "start": "node src/app.js",
+    "dev": "node --watch src/app.js",
+    "migrate": "node src/database/migrations/run.js",
+    "backup": "node scripts/backup.js",
+    "mock:xui": "node scripts/mock-xui-server.js",
+    "test": "node tests/run.js"
+  },
+  "dependencies": {
+    "axios": "^1.7.9",
+    "axios-retry": "^4.5.0",
+    "crypto-js": "^4.2.0",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "grammy": "^1.30.0",
+    "node-cron": "^4.6.0",
+    "qrcode": "^1.5.4",
+    "uuid": "^11.0.5",
+    "winston": "^3.17.0"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "keywords": [
+    "telegram",
+    "bot",
+    "xui",
+    "vpn",
+    "v2ray",
+    "vless",
+    "vmess"
+  ],
+  "author": "TelegramBot",
+  "license": "MIT"
+}

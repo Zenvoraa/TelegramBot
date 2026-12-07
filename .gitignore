@@ -1,0 +1,29 @@
+# Logs
+logs/
+*.log
+
+# Database
+database/*.db
+database/*.db-shm
+database/*.db-wal
+
+# Backups
+backups/
+
+# Environment
+.env
+
+# Node modules
+node_modules/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# Temp files
+*.tmp
+*.temp
