@@ -2,13 +2,13 @@
 
 const { getPendingPayments, getPaymentById, approvePayment, rejectPayment, getPaymentByOrderId, getPaymentStats } = require('../../../services/paymentService');
 const { updateOrderStatus, getOrderById, getAllOrders, getOrdersByStatus } = require('../../../services/orderService');
-const { provisionService, retryFailedClients, getServiceByOrderId, addTrafficToService } = require('../../../services/serviceService');
+const { provisionService, retryFailedClients, getServiceByOrderId, getServiceById, addTrafficToService } = require('../../../services/serviceService');
 const { releaseProductStock } = require('../../../services/productService');
 const { notifyPaymentApproved, notifyPaymentRejected, notifyServiceActivated, notifyAdminProvisioningError } = require('../../../services/notificationService');
 const { sendServiceToUser } = require('../user/serviceHandler');
 const { pendingPaymentsKeyboard, paymentActionsKeyboard, orderActionsKeyboard, ordersListKeyboard } = require('../../keyboards');
 const { InlineKeyboard } = require('grammy');
-const { formatPrice, formatDateTime, escapeHtml } = require('../../../utils/helpers');
+const { formatPrice, formatDateTime, escapeHtml, daysRemaining } = require('../../../utils/helpers');
 const logger = require('../../../utils/logger');
 
 /**
@@ -128,6 +128,20 @@ async function processApproval(ctx, payment) {
   if (['completed', 'provisioning'].includes(order.status)) {
     await ctx.reply(`⚠️ سفارش #${orderId} قبلاً پردازش شده است (وضعیت: ${order.status}).`);
     return;
+  }
+
+  let addonCheck = null;
+  try { addonCheck = order.notes ? JSON.parse(order.notes) : null; } catch {}
+  if (addonCheck && addonCheck.type === 'traffic_addon') {
+    const targetService = getServiceById(addonCheck.serviceId);
+    if (!targetService || targetService.status !== 'active' || daysRemaining(targetService.expires_at) <= 0) {
+      await ctx.answerCallbackQuery('سرویس منقضی شده؛ پرداخت حجم اضافه را تأیید نکنید.', { show_alert: true }).catch(() => {});
+      await ctx.reply(`⛔ سفارش افزایش حجم #${orderId} قابل تأیید نیست؛ اعتبار زمانی سرویس #${addonCheck.serviceId} تمام شده است. لطفاً وضعیت پرداخت مشتری را بررسی و برای بازپرداخت یا خرید پلن جدید با او هماهنگ کنید.`);
+      if (order.telegram_id || payment.telegram_id) {
+        await ctx.api.sendMessage(order.telegram_id || payment.telegram_id, '⏰ اعتبار زمانی سرویس شما پیش از تأیید سفارش افزایش حجم تمام شده است. امکان افزودن حجم به این سرویس وجود ندارد. لطفاً برای هماهنگی پرداخت یا خرید پلن جدید با پشتیبانی تماس بگیرید.').catch(() => {});
+      }
+      return;
+    }
   }
 
   // Approve payment
