@@ -427,6 +427,7 @@ async function addTrafficToService(serviceId, additionalGB, orderId = null) {
     }
   }
 
+  if (results.length === 0) throw new Error('No successfully provisioned X-UI clients were found for this service.');
   const failed = results.filter((r) => r.status === 'failed');
   if (failed.length > 0) {
     throw new Error(`Traffic update failed for ${failed.length} client(s); retry the same add-on order after fixing panel connectivity.`);
