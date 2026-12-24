@@ -3,7 +3,7 @@
 const { getUserServices, getServiceById, addTrafficToService, renewService, getServiceTrafficStats } = require('../../../services/serviceService');
 const { getServiceSubscriptionUrl, resolveServiceSubscriptionUrl, generateSubscriptionContent } = require('../../../services/subscriptionService');
 const { generateConfigQR, generateSubscriptionQR } = require('../../../services/qrService');
-const { getAllProducts, isProductInStock } = require('../../../services/productService');
+const { getAllProducts, getProductById, isProductInStock } = require('../../../services/productService');
 const { createOrder } = require('../../../services/orderService');
 const { createPayment } = require('../../../services/paymentService');
 const { getPaymentCardInfo, getSetting } = require('../../../services/settingsService');
@@ -93,7 +93,7 @@ async function handleServiceView(ctx, serviceId) {
 
   await ctx.editMessageText(text, {
     parse_mode: 'HTML',
-    reply_markup: serviceActionsKeyboard(serviceId, days <= 0),
+    reply_markup: serviceActionsKeyboard(serviceId, days <= 0 || service.status === 'expired'),
   });
 }
 
@@ -350,7 +350,7 @@ async function handleAllQRCodes(ctx, serviceId) {
  * Show add traffic options
  */
 async function showNewPlanOptions(ctx, serviceId) {
-  const products = getAllProducts().filter((product) => isProductInStock(product));
+  const products = getAllProducts().filter((product) => isProductInStock(product)).map((product) => getProductById(product.id)).filter((product) => product && product.inbounds && product.inbounds.length > 0);
   if (products.length === 0) {
     await ctx.editMessageText('📦 <b>خرید پلن جدید</b>\n\nدر حال حاضر پلن فعالی برای خرید موجود نیست. لطفاً با پشتیبانی تماس بگیرید.', { parse_mode: 'HTML', reply_markup: new InlineKeyboard().text('🔙 بازگشت', `service:view:${serviceId}`) });
     return;
@@ -359,7 +359,9 @@ async function showNewPlanOptions(ctx, serviceId) {
   for (const product of products) {
     text += `🔹 <b>${escapeHtml(product.name)}</b>\n💾 حجم: ${product.traffic_gb} GB | ⏱ مدت: ${product.duration_days} روز\n💰 قیمت: ${formatPrice(product.price)}\n\n`;
   }
-  await ctx.editMessageText(text, { parse_mode: 'HTML', reply_markup: productsListKeyboard(products, true) });
+  const options = { parse_mode: 'HTML', reply_markup: productsListKeyboard(products, true) };
+  if (ctx.callbackQuery) await ctx.editMessageText(text, options);
+  else await ctx.reply(text, options);
 }
 
 async function handleAddTraffic(ctx, serviceId) {
@@ -386,7 +388,8 @@ async function handleAddTrafficInput(ctx) {
   const gb = Number(raw);
   if (!/^\d+$/.test(raw) || !Number.isSafeInteger(gb) || gb < 1 || gb > 10000) { await ctx.reply('❌ عددی بین 1 تا 10000 وارد کنید.'); return true; }
   const service = getServiceById(session.data.serviceId);
-  if (!service || service.user_id !== ctx.dbUser.id || service.status !== 'active' || daysRemaining(service.expires_at) <= 0) { ctx.clearSession(); await ctx.reply('⏰ اعتبار زمانی سرویس تمام شده است. برای ادامه، از منوی سرویس‌ها یک پلن جدید خریداری کنید.'); return true; }
+  if (!service || service.user_id !== ctx.dbUser.id) { ctx.clearSession(); await ctx.reply('❌ سرویس پیدا نشد.'); return true; }
+  if (service.status !== 'active' || daysRemaining(service.expires_at) <= 0) { ctx.clearSession(); await ctx.reply('⏰ اعتبار زمانی سرویس تمام شده است.'); await showNewPlanOptions(ctx, service.id); return true; }
   const pricePerGB = Number(getSetting('traffic_addon_price_per_gb', '0'));
   if (!Number.isSafeInteger(pricePerGB) || pricePerGB <= 0) { ctx.clearSession(); await ctx.reply('❌ فروش حجم اضافه غیرفعال است.'); return true; }
   const total = gb * pricePerGB;
