@@ -260,6 +260,15 @@ async function handleRetryProvisioning(ctx, orderId) {
   await ctx.answerCallbackQuery('در حال Retry...');
 
   try {
+    const order = getOrderById(orderId);
+    let addon = null;
+    try { addon = order?.notes ? JSON.parse(order.notes) : null; } catch {}
+    if (addon && addon.type === 'traffic_addon') {
+      await addTrafficToService(addon.serviceId, addon.additionalGB, orderId);
+      await ctx.reply(`✅ حجم اضافه سفارش #${orderId} با موفقیت اعمال شد.`);
+      if (order?.telegram_id) await ctx.api.sendMessage(order.telegram_id, `🎉 افزایش حجم ${addon.additionalGB} گیگابایتی سرویس شما انجام شد.`);
+      return;
+    }
     const existingService = getServiceByOrderId(orderId);
     const result = existingService
       ? await retryFailedClients(existingService.id)
