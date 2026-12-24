@@ -400,7 +400,7 @@ function getUserServices(userId) {
 /**
  * Add traffic to all clients of a service
  */
-async function addTrafficToService(serviceId, additionalGB) {
+async function addTrafficToService(serviceId, additionalGB, orderId = null) {
   const db = getDatabase();
   const service = getServiceById(serviceId);
   if (!service) throw new Error(`Service ${serviceId} not found`);
@@ -432,8 +432,14 @@ async function addTrafficToService(serviceId, additionalGB) {
     throw new Error(`Traffic update failed for ${failed.length} client(s); retry the same add-on order after fixing panel connectivity.`);
   }
 
-  // Update local quota only after every X-UI client was updated successfully.
-  db.prepare("UPDATE services SET traffic_gb = ?, updated_at = datetime('now') WHERE id = ?").run(newTrafficGB, serviceId);
+  // Commit the quota and add-on order together after every X-UI client succeeded.
+  const commitAddon = db.transaction(() => {
+    db.prepare("UPDATE services SET traffic_gb = ?, updated_at = datetime('now') WHERE id = ?").run(newTrafficGB, serviceId);
+    if (orderId) {
+      db.prepare("UPDATE orders SET status = 'completed', updated_at = datetime('now') WHERE id = ? AND status != 'completed'").run(orderId);
+    }
+  });
+  commitAddon();
 
   return results;
 }
