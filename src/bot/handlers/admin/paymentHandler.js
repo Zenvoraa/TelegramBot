@@ -2,7 +2,7 @@
 
 const { getPendingPayments, getPaymentById, approvePayment, rejectPayment, getPaymentByOrderId, getPaymentStats } = require('../../../services/paymentService');
 const { updateOrderStatus, getOrderById, getAllOrders, getOrdersByStatus } = require('../../../services/orderService');
-const { provisionService, retryFailedClients, getServiceByOrderId } = require('../../../services/serviceService');
+const { provisionService, retryFailedClients, getServiceByOrderId, addTrafficToService } = require('../../../services/serviceService');
 const { releaseProductStock } = require('../../../services/productService');
 const { notifyPaymentApproved, notifyPaymentRejected, notifyServiceActivated, notifyAdminProvisioningError } = require('../../../services/notificationService');
 const { sendServiceToUser } = require('../user/serviceHandler');
@@ -140,6 +140,25 @@ async function processApproval(ctx, payment) {
 
   // Notify user
   await notifyPaymentApproved(order.telegram_id || payment.telegram_id, orderId, payment.amount).catch(() => {});
+
+  // Traffic add-on orders update the existing X-UI clients; they must never provision a new service.
+  let addon = null;
+  try { addon = order.notes ? JSON.parse(order.notes) : null; } catch {}
+  if (addon && addon.type === 'traffic_addon') {
+    try {
+      await addTrafficToService(addon.serviceId, addon.additionalGB, orderId);
+      await ctx.reply(`✅ حجم اضافه سفارش #${orderId} با موفقیت به سرویس #${addon.serviceId} افزوده شد.`);
+      await ctx.api.sendMessage(order.telegram_id || payment.telegram_id,
+        `🎉 <b>افزایش حجم با موفقیت انجام شد!</b>\\n\\n➕ حجم اضافه‌شده: <b>${addon.additionalGB} GB</b>\\n💾 حجم جدید سرویس: <b>به‌روزرسانی شد</b>\\n📋 شماره سفارش: <b>#${orderId}</b>`,
+        { parse_mode: 'HTML' }
+      );
+    } catch (err) {
+      logger.error(`Traffic add-on failed for order ${orderId}:`, err);
+      await ctx.reply(`❌ پرداخت تأیید شد اما افزایش حجم انجام نشد: ${err.message}\\nپس از رفع مشکل پنل، همین سفارش را دوباره بررسی کنید.`);
+      await notifyAdminProvisioningError(orderId, err.message).catch(() => {});
+    }
+    return;
+  }
 
   // Provision service
   try {
