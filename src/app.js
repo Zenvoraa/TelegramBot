@@ -7,7 +7,7 @@ const { initDatabase, closeDatabase } = require('./database/database');
 const { runMigrations } = require('./database/migrations/001_initial_schema');
 const { createBot } = require('./bot/bot');
 const { startSubscriptionServer, stopSubscriptionServer } = require('./services/subscriptionService');
-const { setBotInstance, checkExpiryNotifications } = require('./services/notificationService');
+const { setBotInstance, checkExpiryNotifications, checkTrafficNotifications } = require('./services/notificationService');
 const { updateActiveServicesTraffic } = require('./services/serviceService');
 const panelService = require('./services/panelService');
 const logger = require('./utils/logger');
@@ -71,6 +71,7 @@ async function bootstrap() {
     logger.info('🔄 Running service traffic sync cron...');
     try {
       await updateActiveServicesTraffic();
+      await checkTrafficNotifications();
     } catch (err) {
       logger.error('Error during traffic update cron:', err);
     }
