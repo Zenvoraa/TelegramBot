@@ -172,19 +172,24 @@ function userServicesKeyboard(services) {
   return kb;
 }
 
-function serviceActionsKeyboard(serviceId) {
-  return new InlineKeyboard()
+function serviceActionsKeyboard(serviceId, expired = false) {
+  const kb = new InlineKeyboard()
     .text('📊 وضعیت', `service:status:${serviceId}`)
     .row()
     .text('📋 Config‌ها', `service:configs:${serviceId}`)
     .text('🔗 Subscription', `service:sub:${serviceId}`)
     .row()
     .text('📱 QR Code', `service:qr:${serviceId}`)
-    .row()
-    .text('➕ افزایش حجم', `service:addtraffic:${serviceId}`)
-    .text('🔄 تمدید', `service:renew:${serviceId}`)
-    .row()
-    .text('🔙 بازگشت', 'service:back');
+    .row();
+  if (expired) {
+    kb.text('🛒 خرید پلن جدید', `service:renew:${serviceId}`).row();
+  } else {
+    kb.text('➕ افزایش حجم', `service:addtraffic:${serviceId}`)
+      .text('🔄 تمدید', `service:renew:${serviceId}`)
+      .row();
+  }
+  kb.text('🔙 بازگشت', 'service:back');
+  return kb;
 }
 
 function serviceConfigsKeyboard(clients, serviceId) {
