@@ -413,6 +413,15 @@ const migrations = [
       `);
     },
   },
+  {
+    version: 6,
+    name: 'add_traffic_addon_price_setting',
+    up: (db) => {
+      db.exec(`INSERT OR IGNORE INTO settings (key, value, description) VALUES
+        ('traffic_addon_price_per_gb', '0', 'قیمت فروش هر گیگابایت حجم اضافه به تومان؛ صفر برای غیرفعال‌سازی');
+      `);
+    },
+  },
 ];
 
 async function runMigrations() {
