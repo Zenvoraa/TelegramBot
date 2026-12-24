@@ -72,8 +72,10 @@ async function checkExpiryNotifications() {
       `⏰ زمان باقی‌مانده: <b>${days} روز</b>\n\n` +
       `برای جلوگیری از قطع سرویس، می‌توانید تمدید را بررسی کنید.`;
     const sent = await sendNotification(service.telegram_id, message, { reply_markup: serviceKeyboard(service.id) });
-    saveNotification(service.user_id, 'expiry_warning', message, service.id);
-    if (sent) markNotificationSent(db.prepare('SELECT last_insert_rowid() as id').get().id);
+    if (sent) {
+      saveNotification(service.user_id, 'expiry_warning', message, service.id);
+      markNotificationSent(db.prepare('SELECT last_insert_rowid() as id').get().id);
+    }
   }
 }
 
@@ -113,8 +115,8 @@ async function checkTrafficNotifications() {
         `📈 درصد مصرف: <b>${usedPercent.toFixed(1)}٪</b>\n\n` +
         `اگر به حجم بیشتری نیاز دارید، از گزینه افزایش حجم استفاده کنید.`;
       const sent = await sendNotification(row.telegram_id, message, { reply_markup: serviceKeyboard(row.id) });
-      saveNotification(row.user_id, 'traffic_warning', message, row.id);
       if (sent) {
+        saveNotification(row.user_id, 'traffic_warning', message, row.id);
         markNotificationSent(db.prepare('SELECT last_insert_rowid() as id').get().id);
         notified++;
       }
