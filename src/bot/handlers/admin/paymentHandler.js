@@ -149,12 +149,12 @@ async function processApproval(ctx, payment) {
       await addTrafficToService(addon.serviceId, addon.additionalGB, orderId);
       await ctx.reply(`✅ حجم اضافه سفارش #${orderId} با موفقیت به سرویس #${addon.serviceId} افزوده شد.`);
       await ctx.api.sendMessage(order.telegram_id || payment.telegram_id,
-        `🎉 <b>افزایش حجم با موفقیت انجام شد!</b>\\n\\n➕ حجم اضافه‌شده: <b>${addon.additionalGB} GB</b>\\n💾 حجم جدید سرویس: <b>به‌روزرسانی شد</b>\\n📋 شماره سفارش: <b>#${orderId}</b>`,
+        `🎉 <b>افزایش حجم با موفقیت انجام شد!</b>\n\n➕ حجم اضافه‌شده: <b>${addon.additionalGB} GB</b>\n💾 حجم جدید سرویس: <b>به‌روزرسانی شد</b>\n📋 شماره سفارش: <b>#${orderId}</b>`,
         { parse_mode: 'HTML' }
       );
     } catch (err) {
       logger.error(`Traffic add-on failed for order ${orderId}:`, err);
-      await ctx.reply(`❌ پرداخت تأیید شد اما افزایش حجم انجام نشد: ${err.message}\\nپس از رفع مشکل پنل، همین سفارش را دوباره بررسی کنید.`);
+      await ctx.reply(`❌ پرداخت تأیید شد اما افزایش حجم انجام نشد: ${err.message}\nپس از رفع مشکل پنل، همین سفارش را دوباره بررسی کنید.`);
       await notifyAdminProvisioningError(orderId, err.message).catch(() => {});
     }
     return;
