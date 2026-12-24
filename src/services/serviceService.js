@@ -427,7 +427,12 @@ async function addTrafficToService(serviceId, additionalGB) {
     }
   }
 
-  // Update service traffic
+  const failed = results.filter((r) => r.status === 'failed');
+  if (failed.length > 0) {
+    throw new Error(`Traffic update failed for ${failed.length} client(s); retry the same add-on order after fixing panel connectivity.`);
+  }
+
+  // Update local quota only after every X-UI client was updated successfully.
   db.prepare("UPDATE services SET traffic_gb = ?, updated_at = datetime('now') WHERE id = ?").run(newTrafficGB, serviceId);
 
   return results;
