@@ -165,6 +165,12 @@ async function handleSettings(ctx) {
     .row()
     .text('🔧 حالت تعمیرات', 'admin:settings:maintenance')
     .row()
+    .text('⏰ هشدار روزهای انقضا', 'admin:settings:notify_days_before_expiry')
+    .row()
+    .text('💾 هشدار حجم باقی‌مانده (GB)', 'admin:settings:notify_traffic_remaining_gb')
+    .row()
+    .text('📊 هشدار درصد مصرف', 'admin:settings:notify_traffic_percent')
+    .row()
     .text('🔙 بازگشت', 'admin:back');
 
   await ctx.editMessageText(text, { parse_mode: 'HTML', reply_markup: kb });
@@ -364,6 +370,9 @@ async function handleSettingChange(ctx, key) {
     welcome: `💬 پیام خوشامدگویی جدید را وارد کنید:`,
     channel: `📢 آیدی کانال را با @ وارد کنید (مثلاً @mychannel) یا عدد 0 برای غیرفعال کردن:`,
     maintenance: `🔧 حالت تعمیرات را وارد کنید (1=فعال، 0=غیرفعال):`,
+    notify_days_before_expiry: `⏰ چند روز مانده به انقضا هشدار ارسال شود؟ عدد 0 برای غیرفعال‌کردن.`,
+    notify_traffic_remaining_gb: `💾 وقتی حجم باقی‌مانده به چند گیگابایت رسید هشدار ارسال شود؟ عدد 0 برای غیرفعال‌کردن.`,
+    notify_traffic_percent: `📊 وقتی چند درصد حجم مصرف شد هشدار ارسال شود؟ عددی بین 0 تا 100؛ عدد 0 برای غیرفعال‌کردن.`,
   };
 
   await ctx.reply(prompts[key] || `مقدار جدید را وارد کنید:`, {
@@ -380,6 +389,16 @@ async function handleSettingChangeInput(ctx) {
 
   const { key } = session.data;
   let value = ctx.message.text.trim();
+
+  if (['notify_days_before_expiry', 'notify_traffic_remaining_gb', 'notify_traffic_percent'].includes(key)) {
+    const n = Number(value);
+    const max = key === 'notify_traffic_percent' ? 100 : 100000;
+    if (!Number.isFinite(n) || n < 0 || n > max) {
+      await ctx.reply('❌ مقدار نامعتبر است. لطفاً یک عدد معتبر وارد کنید.');
+      return true;
+    }
+    value = String(n);
+  }
 
   if (key === 'channel' && (value === '0' || value.toLowerCase() === 'off')) {
     value = '';
