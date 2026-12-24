@@ -404,6 +404,9 @@ async function addTrafficToService(serviceId, additionalGB, orderId = null) {
   const db = getDatabase();
   const service = getServiceById(serviceId);
   if (!service) throw new Error(`Service ${serviceId} not found`);
+  if (service.status !== 'active' || !service.expires_at || new Date(service.expires_at).getTime() <= Date.now()) {
+    throw new Error('Service time has expired or the service is not active; traffic add-ons are not allowed.');
+  }
   if (orderId) {
     const order = db.prepare('SELECT status FROM orders WHERE id = ?').get(orderId);
     if (!order) throw new Error(`Add-on order ${orderId} not found`);
