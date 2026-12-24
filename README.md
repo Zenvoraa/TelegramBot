@@ -4,12 +4,12 @@
 
 این پروژه کاملاً با **Node.js و JavaScript (بدون TypeScript)** طراحی شده است.
 
-## 🚀 نصب سریع (Quick Installation)
+## 📥 دریافت سورس پروژه\n\n- [دانلود مستقیم ZIP آخرین نسخه از شاخه main](https://github.com/Zenvoraa/TelegramBot/archive/refs/heads/main.zip)\n- [مشاهده فایل‌های پروژه در GitHub](https://github.com/Zenvoraa/TelegramBot)\n\n## 🚀 نصب سریع (Quick Installation)
 
 برای نصب خودکار ربات روی سرور Ubuntu، کافی است دستور زیر را در ترمینال VPS اجرا کنید:
 
 ```bash
-sudo apt-get update && sudo apt-get install -y git && git clone https://github.com/sinaraa/TelegramBot.git && cd TelegramBot && bash install.sh
+sudo apt-get update && sudo apt-get install -y git && git clone https://github.com/Zenvoraa/TelegramBot.git && cd TelegramBot && bash install.sh
 ```
 
 ### ⚙️ نصب خودکار شامل موارد زیر است:
