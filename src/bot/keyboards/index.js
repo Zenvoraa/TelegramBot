@@ -222,7 +222,7 @@ function ordersListKeyboard(orders) {
 
 function orderActionsKeyboard(orderId, orderStatus, serviceId) {
   const kb = new InlineKeyboard();
-  if (orderStatus === 'failed') {
+  if (orderStatus === 'failed' || orderStatus === 'paid') {
     kb.text('🔄 Retry', `admin:order:retry:${orderId}`).row();
   }
   if (serviceId) {
