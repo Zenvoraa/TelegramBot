@@ -103,7 +103,7 @@ async function checkTrafficNotifications() {
       const remainingBytes = Math.max(0, totalBytes - usedBytes);
       const remainingGb = remainingBytes / (1024 ** 3);
       const usedPercent = Math.min(100, (usedBytes / totalBytes) * 100);
-      const lowByGb = remainingThreshold > 0 && remainingGb <= remainingThreshold;
+      const lowByGb = remainingThreshold > 0 && usedBytes > 0 && remainingGb <= remainingThreshold;
       const lowByPercent = percentThreshold > 0 && usedPercent >= percentThreshold;
       if (!lowByGb && !lowByPercent) continue;
       if (alreadyNotified(db, row.user_id, row.id, ['traffic_warning', 'traffic_remaining_warning'])) continue;
