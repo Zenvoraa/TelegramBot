@@ -395,8 +395,8 @@ async function handleSettingChangeInput(ctx) {
 
   if (['notify_days_before_expiry', 'notify_traffic_remaining_gb', 'notify_traffic_percent', 'traffic_addon_price_per_gb'].includes(key)) {
     const n = Number(value);
-    const max = key === 'notify_traffic_percent' ? 100 : 100000;
-    if (!Number.isFinite(n) || n < 0 || n > max) {
+    const max = key === 'notify_traffic_percent' ? 100 : (key === 'traffic_addon_price_per_gb' ? 1000000000000 : 100000);
+    if (!Number.isFinite(n) || n < 0 || n > max || (key === 'traffic_addon_price_per_gb' && !Number.isSafeInteger(n))) {
       await ctx.reply('❌ مقدار نامعتبر است. لطفاً یک عدد معتبر وارد کنید.');
       return true;
     }
