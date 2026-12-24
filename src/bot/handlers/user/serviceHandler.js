@@ -6,7 +6,7 @@ const { generateConfigQR, generateSubscriptionQR } = require('../../../services/
 const { getAllProducts } = require('../../../services/productService');
 const { createOrder } = require('../../../services/orderService');
 const { createPayment } = require('../../../services/paymentService');
-const { getPaymentCardInfo } = require('../../../services/settingsService');
+const { getPaymentCardInfo, getSetting } = require('../../../services/settingsService');
 const { formatBytes, formatDate, daysRemaining, formatPrice, escapeHtml } = require('../../../utils/helpers');
 const {
   userServicesKeyboard,
@@ -350,15 +350,40 @@ async function handleAllQRCodes(ctx, serviceId) {
  * Show add traffic options
  */
 async function handleAddTraffic(ctx, serviceId) {
+  const service = getServiceById(serviceId);
+  if (!service || service.user_id !== ctx.dbUser.id) { await ctx.answerCallbackQuery('سرویس یافت نشد!'); return; }
+  if (!['active', 'expired'].includes(service.status)) { await ctx.answerCallbackQuery('این سرویس امکان افزایش حجم ندارد.', { show_alert: true }); return; }
+  const pricePerGB = Number(getSetting('traffic_addon_price_per_gb', '0'));
+  if (!Number.isSafeInteger(pricePerGB) || pricePerGB <= 0) { await ctx.answerCallbackQuery('فروش حجم اضافه فعلاً فعال نیست.', { show_alert: true }); return; }
   await ctx.answerCallbackQuery().catch(() => {});
-  await ctx.editMessageText(
-    `➕ <b>افزایش حجم</b>\n\nچه مقدار حجم می‌خواهید اضافه کنید؟\n\nبرای افزایش حجم، یک سفارش جدید ثبت کنید یا با پشتیبانی تماس بگیرید.`,
-    {
-      parse_mode: 'HTML',
-      reply_markup: new InlineKeyboard()
-        .text('🔙 بازگشت', `service:view:${serviceId}`),
-    }
-  );
+  ctx.setSession({ state: 'service:addtraffic:entering_gb', data: { serviceId } });
+  await ctx.editMessageText('➕ <b>خرید حجم اضافه</b>\n\n💾 حجم فعلی: <b>' + service.traffic_gb + ' GB</b>\n💰 قیمت هر گیگابایت: <b>' + formatPrice(pricePerGB) + '</b>\n\nتعداد گیگابایت موردنظر را وارد کنید:\n<i>مثال: 10</i>', { parse_mode: 'HTML', reply_markup: cancelKeyboard() });
+}
+
+async function handleAddTrafficInput(ctx) {
+  const session = ctx.session;
+  if (session.state !== 'service:addtraffic:entering_gb') return false;
+  const raw = String(ctx.message.text || '').trim();
+  const gb = Number(raw);
+  if (!/^\\d+$/.test(raw) || !Number.isSafeInteger(gb) || gb < 1 || gb > 10000) { await ctx.reply('❌ عددی بین 1 تا 10000 وارد کنید.'); return true; }
+  const service = getServiceById(session.data.serviceId);
+  if (!service || service.user_id !== ctx.dbUser.id || !['active', 'expired'].includes(service.status)) { ctx.clearSession(); await ctx.reply('❌ سرویس پیدا نشد یا امکان افزایش حجم ندارد.'); return true; }
+  const pricePerGB = Number(getSetting('traffic_addon_price_per_gb', '0'));
+  if (!Number.isSafeInteger(pricePerGB) || pricePerGB <= 0) { ctx.clearSession(); await ctx.reply('❌ فروش حجم اضافه غیرفعال است.'); return true; }
+  const total = gb * pricePerGB;
+  if (!Number.isSafeInteger(total) || total <= 0) { await ctx.reply('❌ مبلغ سفارش بیش از حد مجاز است.'); return true; }
+  const orderId = createOrder({ userId: ctx.dbUser.id, productId: service.product_id, clientName: service.client_name, originalPrice: total, finalPrice: total });
+  const metadata = { type: 'traffic_addon', serviceId: service.id, additionalGB: gb, pricePerGB, total };
+  const db = require('../../../database/database').getDatabase();
+  db.prepare("UPDATE orders SET notes = ?, updated_at = datetime('now') WHERE id = ?").run(JSON.stringify(metadata), orderId);
+  const paymentId = createPayment(orderId, ctx.dbUser.id, total);
+  ctx.setSession({ state: 'buy:uploading_receipt', data: { orderId, paymentId, finalPrice: total, trafficAddon: true, additionalGB: gb, serviceId: service.id } });
+  const cardInfo = getPaymentCardInfo();
+  let text = '🧾 <b>سفارش افزایش حجم</b>\n\n📦 سرویس: <b>' + escapeHtml(service.client_name) + '</b>\n➕ حجم اضافه: <b>' + gb + ' GB</b>\n💵 قیمت هر گیگ: <b>' + formatPrice(pricePerGB) + '</b>\n💰 <b>مبلغ قابل پرداخت: ' + formatPrice(total) + '</b>\n\n';
+  if (cardInfo.cardNumber) text += '💳 شماره کارت: <code>' + escapeHtml(cardInfo.cardNumber) + '</code>\n👤 به نام: <b>' + escapeHtml(cardInfo.cardOwner || '') + '</b>\n\n';
+  text += 'پس از واریز، تصویر رسید یا کد رهگیری را ارسال کنید:';
+  await ctx.reply(text, { parse_mode: 'HTML', reply_markup: cancelKeyboard() });
+  return true;
 }
 
 /**
@@ -501,6 +526,7 @@ module.exports = {
   handleServiceSubQR,
   handleAllQRCodes,
   handleAddTraffic,
+  handleAddTrafficInput,
   handleRenewService,
   handleServiceStatus,
   sendServiceToUser,
