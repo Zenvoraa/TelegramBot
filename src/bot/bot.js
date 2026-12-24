@@ -7,7 +7,7 @@ const { authMiddleware, adminOnlyMiddleware, sessionMiddleware, rateLimitMiddlew
 // User handlers
 const { handleStart, handleHelp, handleProfile, handleSupport, handleSupportMessage } = require('./handlers/user/commonHandler');
 const { handleBuyService, handleProductSelected, handleClientNameInput, handleDiscountInput, handleSkipDiscount, handleProceedPayment, handleReceiptUpload, BUY_STATES } = require('./handlers/user/buyHandler');
-const { handleMyServices, handleServiceView, handleServiceConfigs, handleConfigDetail, handleCopyConfig, handleConfigQR, handleServiceSubscription, handleServiceSubQR, handleAllQRCodes, handleAddTraffic, handleRenewService, handleServiceStatus } = require('./handlers/user/serviceHandler');
+const { handleMyServices, handleServiceView, handleServiceConfigs, handleConfigDetail, handleCopyConfig, handleConfigQR, handleServiceSubscription, handleServiceSubQR, handleAllQRCodes, handleAddTraffic, handleAddTrafficInput, handleRenewService, handleServiceStatus } = require('./handlers/user/serviceHandler');
 
 // Admin handlers
 const { handleAdminPanel, handlePanelsList, handlePanelView, handleAddPanel, handlePanelUrlInput, handlePanelNameInput, handlePanelUsernameInput, handlePanelPasswordInput, handleTestPanel, handleSyncInbounds, handlePanelInbounds, handleDeletePanel, handleConfirmDeletePanel, handleEditPanel, handleEditPanelField, handleEditPanelInput, PANEL_STATES } = require('./handlers/admin/panelHandler');
@@ -587,6 +587,12 @@ function createBot() {
     }
 
     const state = session.state;
+
+    // ---- Traffic Add-on Flow ----
+    if (state === 'service:addtraffic:entering_gb') {
+      const handled = await handleAddTrafficInput(ctx);
+      if (handled) return;
+    }
 
     // ---- Buy Flow ----
     if (state === BUY_STATES.ENTERING_CLIENT_NAME) {
