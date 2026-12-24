@@ -328,7 +328,7 @@ async function handleReceiptUpload(ctx) {
   }
 
   // Atomically reserve 1 unit of product stock when receipt is submitted
-  const reserved = reserveProductStock(session.data.productId);
+  const reserved = session.data.trafficAddon ? true : reserveProductStock(session.data.productId);
   if (!reserved) {
     ctx.clearSession();
     const menu = ctx.isAdmin ? adminMainMenuKeyboard : mainMenuKeyboard;
