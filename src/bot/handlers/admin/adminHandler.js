@@ -171,6 +171,8 @@ async function handleSettings(ctx) {
     .row()
     .text('📊 هشدار درصد مصرف', 'admin:settings:notify_traffic_percent')
     .row()
+    .text('💰 قیمت هر گیگ حجم اضافه', 'admin:settings:traffic_addon_price_per_gb')
+    .row()
     .text('🔙 بازگشت', 'admin:back');
 
   await ctx.editMessageText(text, { parse_mode: 'HTML', reply_markup: kb });
@@ -373,6 +375,7 @@ async function handleSettingChange(ctx, key) {
     notify_days_before_expiry: `⏰ چند روز مانده به انقضا هشدار ارسال شود؟ عدد 0 برای غیرفعال‌کردن.`,
     notify_traffic_remaining_gb: `💾 وقتی حجم باقی‌مانده به چند گیگابایت رسید هشدار ارسال شود؟ عدد 0 برای غیرفعال‌کردن.`,
     notify_traffic_percent: `📊 وقتی چند درصد حجم مصرف شد هشدار ارسال شود؟ عددی بین 0 تا 100؛ عدد 0 برای غیرفعال‌کردن.`,
+    traffic_addon_price_per_gb: `💰 قیمت فروش هر گیگابایت حجم اضافه را به تومان وارد کنید. عدد 0 فروش حجم اضافه را غیرفعال می‌کند.`,
   };
 
   await ctx.reply(prompts[key] || `مقدار جدید را وارد کنید:`, {
@@ -390,7 +393,7 @@ async function handleSettingChangeInput(ctx) {
   const { key } = session.data;
   let value = ctx.message.text.trim();
 
-  if (['notify_days_before_expiry', 'notify_traffic_remaining_gb', 'notify_traffic_percent'].includes(key)) {
+  if (['notify_days_before_expiry', 'notify_traffic_remaining_gb', 'notify_traffic_percent', 'traffic_addon_price_per_gb'].includes(key)) {
     const n = Number(value);
     const max = key === 'notify_traffic_percent' ? 100 : 100000;
     if (!Number.isFinite(n) || n < 0 || n > max) {
