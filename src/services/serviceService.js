@@ -404,6 +404,11 @@ async function addTrafficToService(serviceId, additionalGB, orderId = null) {
   const db = getDatabase();
   const service = getServiceById(serviceId);
   if (!service) throw new Error(`Service ${serviceId} not found`);
+  if (orderId) {
+    const order = db.prepare('SELECT status FROM orders WHERE id = ?').get(orderId);
+    if (!order) throw new Error(`Add-on order ${orderId} not found`);
+    if (order.status === 'completed') throw new Error(`Add-on order ${orderId} has already been applied`);
+  }
 
   const newTrafficGB = service.traffic_gb + additionalGB;
   const panel = panelService.getPanelById(service.clients[0]?.xui_panel_id);
