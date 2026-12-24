@@ -410,6 +410,7 @@ const migrations = [
       db.exec(`INSERT OR IGNORE INTO settings (key, value, description) VALUES
         ('notify_traffic_remaining_gb', '10', 'هشدار به کاربر وقتی حجم باقی‌مانده به این مقدار GB برسد؛ صفر برای غیرفعال‌سازی'),
         ('notify_traffic_percent', '80', 'هشدار به کاربر پس از رسیدن درصد مصرف به این مقدار؛ صفر برای غیرفعال‌سازی');
+      `);
     },
   },
 ];
