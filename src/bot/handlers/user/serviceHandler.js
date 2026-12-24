@@ -365,7 +365,7 @@ async function handleAddTrafficInput(ctx) {
   if (session.state !== 'service:addtraffic:entering_gb') return false;
   const raw = String(ctx.message.text || '').trim();
   const gb = Number(raw);
-  if (!/^\\d+$/.test(raw) || !Number.isSafeInteger(gb) || gb < 1 || gb > 10000) { await ctx.reply('❌ عددی بین 1 تا 10000 وارد کنید.'); return true; }
+  if (!/^\d+$/.test(raw) || !Number.isSafeInteger(gb) || gb < 1 || gb > 10000) { await ctx.reply('❌ عددی بین 1 تا 10000 وارد کنید.'); return true; }
   const service = getServiceById(session.data.serviceId);
   if (!service || service.user_id !== ctx.dbUser.id || !['active', 'expired'].includes(service.status)) { ctx.clearSession(); await ctx.reply('❌ سرویس پیدا نشد یا امکان افزایش حجم ندارد.'); return true; }
   const pricePerGB = Number(getSetting('traffic_addon_price_per_gb', '0'));
